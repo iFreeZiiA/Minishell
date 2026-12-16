@@ -34,7 +34,6 @@ int			ft_parse_input(char *input, t_shell *shell);
  * @param shell Structure shell initialisée
  * @return int 0 succès, -1 erreur
  */
-int			ft_process_command_line(t_shell *shell);
 
 /**
  * @brief Parser principal amélioré utilisant toutes les fonctions
@@ -65,7 +64,6 @@ t_ast_node	*ft_enhanced_parser(t_list *tokens, t_shell *shell);
  * @param tokens Liste de tokens
  * @return int 0 si valide, -1 sinon
  */
-int			ft_validate_token_list(t_list *tokens);
 
 /**
  * @brief Compte les tokens WORD dans la liste
@@ -73,7 +71,6 @@ int			ft_validate_token_list(t_list *tokens);
  * @param tokens Liste de tokens
  * @return int Nombre de tokens WORD
  */
-int			ft_count_word_tokens(t_list *tokens);
 
 /**
  * @brief Extrait les arguments de commande
@@ -82,7 +79,6 @@ int			ft_count_word_tokens(t_list *tokens);
  * @param word_count Nombre de mots
  * @return char** Tableau d'arguments
  */
-char		**ft_extract_command_args(t_list *tokens, int word_count);
 
 t_ast_node	*ft_new_simple_cmd(char **args);
 

@@ -59,34 +59,6 @@ int	ft_val_redir_order(t_list *redir_token, t_list *file_token)
 	return (0);
 }
 /**
- * @brief Vérifie conflits entre redirections
- * @param redirs Liste des redirections
- * @return int 0 pas de conflit, -1 conflit
- */
-
-int	ft_check_redir_conf(t_list *redirs)
-{
-	t_list	*current;
-	int		output_count;
-
-	if (!redirs)
-		return (0);
-	output_count = 0;
-	current = redirs;
-	while (current)
-	{
-		if (current->type == TYPE_REDIR)
-		{
-			if (ft_is_out_redir(current->content.redir))
-				output_count++;
-		}
-		current = current->next;
-	}
-	if (output_count > 1)
-		return (-1);
-	return (0);
-}
-/**
  * @brief Valide nom de fichier
  * @param filename Nom à valider
  * @return int 0 valide, -1 invalide

@@ -98,24 +98,3 @@ t_redir_type	ft_get_t_redir_type(t_token *token)
 		return (REDIR_APPEND);
 	return (-1);
 }
-
-/**
- * @brief Trouve le prochain token de redirection
- * @param tokens Liste de tokens
- * @return t_list* Premier token de redirection trouvé
- */
-t_list	*ft_find_next_redir(t_list *tokens)
-{
-	t_list	*current;
-
-	if (!tokens)
-		return (NULL);
-	current = tokens;
-	while (current)
-	{
-		if (ft_is_redir_tok(current->content.token))
-			return (current);
-		current = current->next;
-	}
-	return (NULL);
-}

@@ -28,35 +28,6 @@ void	ft_print_syntax_error_bash(t_token *token)
 }
 
 /**
- * @brief Obtient le nom d'un token pour les messages d'erreur
- * 
- * @param type Type de token
- * @return char* Nom du token
- */
-char	*ft_get_token_name_for_error(t_token_type type)
-{
-	if (type == TOKEN_PIPE)
-		return ("|");
-	if (type == TOKEN_AND)
-		return ("&&");
-	if (type == TOKEN_OR)
-		return ("||");
-	if (type == TOKEN_REDIR_IN)
-		return ("<");
-	if (type == TOKEN_REDIR_OUT)
-		return (">");
-	if (type == TOKEN_APPEND)
-		return (">>");
-	if (type == TOKEN_HEREDOC)
-		return ("<<");
-	if (type == TOKEN_PAREN_OPEN)
-		return ("(");
-	if (type == TOKEN_PAREN_CLOSE)
-		return (")");
-	return ("token");
-}
-
-/**
  * @brief Valide les quotes dans l'entrée utilisateur
  * 
  * @param input Chaîne d'entrée

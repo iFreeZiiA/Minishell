@@ -23,7 +23,6 @@
  * @param shell Shell structure
  * @return int 0 on success, -1 on error
  */
-int			ft_parse_logical_operators(t_shell *shell);
 
 /**
  * @brief Validates logical operator syntax
@@ -31,7 +30,6 @@ int			ft_parse_logical_operators(t_shell *shell);
  * @param token_h Head of token list
  * @return bool true if syntax is valid
  */
-bool		ft_validate_logical_syntax(t_list *token_h);
 
 /**
  * @brief Checks if token is a logical operator
@@ -59,8 +57,6 @@ int			ft_get_operator_precedence(t_token_type type);
  * @param precedence Target precedence level
  * @return t_list* Operator token or NULL
  */
-t_list		*ft_find_operator_by_precedence(t_list *start, t_list *end,
-				int precedence);
 
 /**
  * @brief Finds rightmost operator with specific precedence (for left-to-right
@@ -71,8 +67,6 @@ t_list		*ft_find_operator_by_precedence(t_list *start, t_list *end,
  * @param precedence Target precedence level
  * @return t_list* Rightmost operator token or NULL
  */
-t_list		*ft_find_rightmost_operator_by_precedence(t_list *start,
-				t_list *end, int precedence);
 
 /**
  * @brief Converts token type to AST node type
@@ -90,8 +84,6 @@ t_node_type	ft_tok_to_node(t_token_type token_type);
  * @param end End token
  * @return t_ast_node* Parsed expression AST
  */
-t_ast_node	*ft_parse_logical_expression(t_shell *shell, t_list *start,
-				t_list *end);
 
 /**
  * @brief Parse une expression avec pipe
@@ -100,7 +92,6 @@ t_ast_node	*ft_parse_logical_expression(t_shell *shell, t_list *start,
  * @param shell Structure shell
  * @return t_ast_node* Nœud AST pipe
  */
-t_ast_node	*ft_parse_pipe_expression(t_list *tokens, t_shell *shell);
 
 /* ----------------------- PRECEDENCE UTILS FUNCTIONS ----------------------- */
 

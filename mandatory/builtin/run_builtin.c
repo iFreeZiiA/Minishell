@@ -30,21 +30,3 @@ int	run_builtin(char **args, t_env *env)
 		return (builtin_export(args, &env->env_vars));
 	return (1);
 }
-
-char	**ft_envdup(char **envp)
-{
-	int		i;
-	char	**copy;
-
-	i = 0;
-	while (envp[i])
-		i++;
-	copy = malloc(sizeof(char *) * (i + 1));
-	if (!copy)
-		return (NULL);
-	i = -1;
-	while (envp[++i])
-		copy[i] = ft_strdup(envp[i]);
-	copy[i] = NULL;
-	return (copy);
-}

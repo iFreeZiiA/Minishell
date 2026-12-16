@@ -17,27 +17,17 @@
 
 /* *************************** PARENTHESES PARSING ************************** */
 
-t_ast_node	*ft_parse_parentheses_expression(t_shell *shell, t_list *tokens);
 t_ast_node	*ft_parse_group(t_shell *shell, t_list *start, t_list *end);
-t_ast_node	*ft_parse_with_parentheses(t_shell *shell, t_list *tokens);
-t_ast_node	*ft_handle_parentheses_in_expression(t_shell *shell,
-				t_list *tokens);
 t_ast_node	*ft_parse_logical_with_parens(t_shell *shell, t_list *start,
 				t_list *end);
 
 /* ************************** DETECTION FUNCTIONS *************************** */
 
-int			ft_has_parentheses(t_list *token_list);
-
 /* ***************************** FIND FUNCTIONS ***************************** */
 
 t_list		*ft_find_matching_paren(t_list *start);
-t_list		*ft_find_first_open_paren(t_list *token_list);
-t_list		*ft_find_last_close_paren(t_list *token_list);
 
 /* ************************** VALIDATION FUNCTIONS ************************** */
-
-int			ft_validate_parentheses_balance(t_list *token_h);
 
 /* **************************** UTILITY FUNCTIONS *************************** */
 

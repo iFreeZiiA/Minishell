@@ -45,27 +45,3 @@ t_ast_node	*ft_parse_group(t_shell *shell, t_list *start, t_list *end)
 		ft_free_ast(inner);
 	return (node);
 }
-
-/**
- * @brief Parse une expression contenant des parenthèses
- * @param shell Structure shell
- * @param tokens Liste de tokens
- * @return t_ast_node* Nœud AST de l'expression avec parenthèses
- */
-t_ast_node	*ft_parse_parentheses_expression(t_shell *shell, t_list *tokens)
-{
-	t_list	*open_paren;
-	t_list	*close_paren;
-
-	if (!shell || !tokens)
-		return (NULL);
-	if (ft_validate_parentheses_balance(tokens) != 0)
-		return (NULL);
-	open_paren = ft_find_first_open_paren(tokens);
-	if (!open_paren)
-		return (ft_enhanced_parser(tokens, shell));
-	close_paren = ft_find_matching_paren(open_paren);
-	if (!close_paren)
-		return (NULL);
-	return (ft_parse_group(shell, open_paren, close_paren));
-}

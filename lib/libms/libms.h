@@ -20,12 +20,9 @@
 # include <unistd.h>
 # include <stdbool.h>
 
-char	*ft_getenv_value(t_shell *shell, char *str, int i, int eov);
-
 /* --------------------------------- LIST --------------------------------- */
 
 void	*ft_clean_node_tok(t_list *tok_curr);
-t_list	*ft_lstnew_cmd(t_command *cmd);
 t_list	*ft_lstnew_redir(t_redir *redir);
 t_list	*ft_lstnew_tok(t_token *token);
 

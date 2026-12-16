@@ -77,17 +77,3 @@ int	ft_parse_input(char *input, t_shell *shell)
 	shell->token = NULL;
 	return (EXIT_SUCCESS);
 }
-
-/**
- * @brief Fonction alternative pour usage dans le main existant
- * Garde la compatibilité avec l'interface actuelle
- * 
- * @param shell Structure shell initialisée
- * @return int 0 succès, -1 erreur
- */
-int	ft_process_command_line(t_shell *shell)
-{
-	if (!shell || !shell->current_line)
-		return (-1);
-	return (ft_parse_input(shell->current_line, shell));
-}

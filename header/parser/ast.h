@@ -17,7 +17,6 @@
 
 int			ft_validate_complete_syntax(char *input, t_list *tokens);
 int			ft_validate_quotes_in_input(char *input);
-int			ft_validate_parentheses_balance(t_list *tokens);
 int			ft_validate_compound_commands(t_list *tokens);
 int			ft_validate_heredoc_syntax(t_list *tokens);
 int			ft_is_operator_token(t_token *token);
@@ -26,7 +25,6 @@ int			ft_has_command_after_pipe(t_list *pipe_node);
 int			ft_has_command_after_logical(t_list *logical_node);
 int			ft_is_empty_or_whitespace(char *input);
 void		ft_print_syntax_error_bash(t_token *token);
-char		*ft_get_token_name_for_error(t_token_type type);
 
 /**
  * @brief Parses a group (parentheses)
@@ -55,7 +53,6 @@ char		*ft_get_token_name_for_error(t_token_type type);
  * @param redirs List of redirections
  * @return t_ast_node* New command node, NULL on error
  */
-t_ast_node	*ft_new_cmd_node(char **args, t_list *redirs);
 
 /**
  * @brief Creates an operator node in the AST
@@ -74,7 +71,6 @@ t_ast_node	*ft_new_cmd_node(char **args, t_list *redirs);
  * @param content Content of the group
  * @return t_ast_node* New group node, NULL on error
  */
-t_ast_node	*ft_new_grp_node(t_ast_node *content);
 
 /**
  * @brief Parses redirections from tokens and adds them to a command

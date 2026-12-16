@@ -36,7 +36,6 @@ t_ast_node	*ft_parser_new(t_list *tokens, t_shell *shell);
  * @param tokens Liste de tokens
  * @return t_list* Token pipe trouvé ou NULL
  */
-t_list		*ft_find_pipe_token(t_list *tokens);
 
 /**
  * @brief Crée un nœud AST de type pipe
@@ -45,7 +44,6 @@ t_list		*ft_find_pipe_token(t_list *tokens);
  * @param right Commande de droite
  * @return t_ast_node* Nouveau nœud pipe
  */
-t_ast_node	*ft_create_pipe_node(t_ast_node *left, t_ast_node *right);
 
 /**
  * @brief Valide la syntaxe des pipes
@@ -53,7 +51,6 @@ t_ast_node	*ft_create_pipe_node(t_ast_node *left, t_ast_node *right);
  * @param tokens Liste de tokens
  * @return int 0 si valide, -1 sinon
  */
-int			ft_validate_pipe_syntax(t_list *tokens);
 
 /* ************************* OPÉRATEURS LOGIQUES **************************** */
 
@@ -89,7 +86,6 @@ t_ast_node	*ft_create_or_node(t_ast_node *left, t_ast_node *right);
  * @param shell Structure shell
  * @return int 0 succès, -1 erreur
  */
-int			ft_parse_logical_operators(t_shell *shell);
 
 /**
  * @brief Valide la syntaxe des opérateurs logiques
@@ -97,7 +93,6 @@ int			ft_parse_logical_operators(t_shell *shell);
  * @param tokens Liste de tokens
  * @return bool true si valide, false sinon
  */
-bool		ft_validate_logical_syntax(t_list *tokens);
 
 /* ******************************* PIPES ********************************* */
 
@@ -108,7 +103,6 @@ bool		ft_validate_logical_syntax(t_list *tokens);
  * @param pipe_pos Position du token pipe
  * @return t_list* Liste des tokens de gauche
  */
-t_list		*ft_extract_left_tokens(t_list *tokens, t_list *pipe_pos);
 
 /**
  * @brief Duplique un nœud de token
@@ -116,7 +110,6 @@ t_list		*ft_extract_left_tokens(t_list *tokens, t_list *pipe_pos);
  * @param original Nœud original
  * @return t_list* Nouveau nœud dupliqué
  */
-t_list		*ft_duplicate_token_node(t_list *original);
 
 /**
  * @brief Ajoute un token à la fin d'une liste
@@ -124,7 +117,6 @@ t_list		*ft_duplicate_token_node(t_list *original);
  * @param list Pointeur vers la liste
  * @param new_node Nouveau nœud à ajouter
  */
-void		ft_add_token_to_list(t_list **list, t_list *new_node);
 
 /**
  * @brief Compte le nombre de pipes dans la liste
@@ -132,7 +124,6 @@ void		ft_add_token_to_list(t_list **list, t_list *new_node);
  * @param tokens Liste de tokens
  * @return int Nombre de pipes
  */
-int			ft_count_pipes(t_list *tokens);
 
 /**
  * @brief Vérifie si une liste contient uniquement des tokens valides
@@ -140,7 +131,6 @@ int			ft_count_pipes(t_list *tokens);
  * @param tokens Liste de tokens
  * @return int 1 si valide, 0 sinon
  */
-int			ft_is_valid_command_sequence(t_list *tokens);
 
 /* *************************** UTILITAIRES AST *************************** */
 
@@ -169,23 +159,10 @@ int			ft_validate_ast_structure(t_ast_node *ast);
 
 /* *************************** UTILITAIRES TOKENS *************************** */
 
-int			ft_validate_token_list(t_list *tokens);
-int			ft_count_word_tokens(t_list *tokens);
-char		**ft_extract_command_args(t_list *tokens, int count);
-int			ft_count_word_tokens_until_pipe(t_list *tokens);
-char		**ft_extract_command_args_until_pipe(t_list *tokens, int count);
 int			ft_count_command_args_only(t_list *tokens);
 char		**ft_extract_command_args_only(t_list *tokens, int count);
 bool		ft_is_redirection_file(t_list *current, t_list *prev);
-bool		ft_has_redirections_until_pipe(t_list *tokens);
-t_list		*ft_create_clean_token_list(t_list *tokens);
-void		ft_free_token_list(t_list *tokens);
 t_ast_node	*ft_new_simple_cmd(char **args);
-t_ast_node	*ft_new_cmd_redir(t_list *tokens, t_shell *shell);
-t_ast_node	*ft_build_cmd_node(t_list *tokens, t_shell *shell);
-char		**ft_ext_args_toks(t_list *clean_tokens, int word_count);
-int			ft_proc_cmd_redir(t_shell *shell, t_list *clean_tokens,
-				t_ast_node *node);
 void		free_command_list(t_list *cmd_list);
 
 int			ft_is_word_token(t_token *token);

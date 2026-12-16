@@ -45,18 +45,6 @@ char	*ft_ext_redir_file(t_list *redir_token)
 }
 
 /**
- * @brief Vérifie si une redirection est de type sortie
- * @param redir Structure redirection
- * @return int 1 si sortie, 0 sinon
- */
-int	ft_is_out_redir(t_redir *redir)
-{
-	if (!redir)
-		return (0);
-	return (redir->type == REDIR_OUT || redir->type == REDIR_APPEND);
-}
-
-/**
  * @brief Crée une structure redirection
  * @param type Type de redirection
  * @param filename Nom du fichier

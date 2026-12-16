@@ -39,14 +39,3 @@ int	ft_is_empty_ws(char *input)
 	}
 	return (1);
 }
-
-int	ft_check_paren(int *paren_count)
-{
-	(*paren_count)--;
-	if (*paren_count < 0)
-	{
-		ft_printerr("minishell: syntax error near unexpected token `)'\n");
-		return (2);
-	}
-	return (0);
-}

@@ -30,31 +30,42 @@ t_token	*ft_create_token_copy_precedence(t_list *curr)
 }
 
 /* Built from the end so that each insertion is immediate. */
+static int	ft_prepend_copy(t_list **list, t_list *original)
+{
+	t_list	*node;
+	t_token	*copy;
+
+	copy = ft_create_token_copy_precedence(original);
+	node = ft_lstnew_tok(copy);
+	if (!node)
+	{
+		if (copy)
+			free(copy->value);
+		free(copy);
+		return (0);
+	}
+	node->next = *list;
+	if (*list)
+		(*list)->prev = node;
+	*list = node;
+	return (1);
+}
+
+/* Built from the end so that each insertion is immediate. */
 t_list	*ft_create_token_sublist_precedence(t_list *start, t_list *end)
 {
 	t_list	*result;
-	t_list	*node;
-	t_token	*copy;
 
 	if (!start || !end)
 		return (NULL);
 	result = NULL;
 	while (end && end != start->prev)
 	{
-		copy = ft_create_token_copy_precedence(end);
-		node = ft_lstnew_tok(copy);
-		if (!node)
+		if (!ft_prepend_copy(&result, end))
 		{
-			if (copy)
-				free(copy->value);
-			free(copy);
 			ft_lstfree_t(result);
 			return (NULL);
 		}
-		node->next = result;
-		if (result)
-			result->prev = node;
-		result = node;
 		end = end->prev;
 	}
 	return (result);

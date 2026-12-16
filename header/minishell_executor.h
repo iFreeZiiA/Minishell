@@ -16,7 +16,6 @@
 # include <string.h>
 
 int		run_builtin(char **args, t_env *env);
-char	**ft_envdup(char **envp);
 int		find_env_var(char **env, const char *key);
 int		update_env_var(char ***env, const char *key, const char *value);
 int		update_env_var(char ***env, const char *key, const char *value);

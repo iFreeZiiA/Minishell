@@ -123,20 +123,3 @@ t_ast_node	*ft_parse_logical_with_parens(t_shell *shell, t_list *start,
 		return (ft_free_ast(left), ft_free_ast(right), NULL);
 	return (node);
 }
-
-/**
- * @brief Traite les parenthèses dans une expression et retourne l'AST approprié
- * @param shell Structure shell
- * @param tokens Liste de tokens
- * @return t_ast_node* Nœud AST de l'expression traitée
- */
-t_ast_node	*ft_handle_parentheses_in_expression(t_shell *shell, t_list *tokens)
-{
-	if (!shell || !tokens)
-		return (NULL);
-	if (ft_validate_parentheses_balance(tokens) != 0)
-		return (NULL);
-	if (!ft_has_parentheses(tokens))
-		return (ft_parse_logical_expression(shell, tokens, ft_lstlast(tokens)));
-	return (ft_parse_logical_with_parens(shell, tokens, ft_lstlast(tokens)));
-}

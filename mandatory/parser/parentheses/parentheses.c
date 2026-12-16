@@ -33,22 +33,3 @@ t_ast_node	*ft_create_operator_node(t_node_type op_type, t_ast_node *left,
 	node->right = right;
 	return (node);
 }
-
-/**
- * @brief Point d'entrée principal pour le parsing avec parenthèses
- * @param shell Structure shell
- * @param tokens Liste de tokens à parser
- * @return t_ast_node* Nœud AST résultant
- */
-t_ast_node	*ft_parse_with_parentheses(t_shell *shell, t_list *tokens)
-{
-	if (!shell || !tokens)
-		return (NULL);
-	if (ft_validate_parentheses_balance(tokens) != 0)
-	{
-		write(STDERR_FILENO, "minishell: syntax error: unmatched parentheses\n",
-			47);
-		return (NULL);
-	}
-	return (ft_handle_parentheses_in_expression(shell, tokens));
-}
