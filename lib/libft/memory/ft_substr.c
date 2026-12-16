@@ -27,25 +27,22 @@
  */
 char	*ft_substr(char const *s, unsigned int start, size_t len)
 {
-	size_t	j;
+	size_t	skipped;
 	size_t	size;
 	char	*substr;
 
 	if (!s)
 		return (NULL);
-	if (len == 0 || start >= ft_strlen(s))
-		return (ft_strdup(""));
-	size = ft_strlen(s) - start;
-	j = start;
-	if (size >= len)
-		substr = malloc((len + 1) * sizeof(char));
-	else
-		substr = malloc((size + 1) * sizeof(char));
+	skipped = 0;
+	while (skipped < start && s[skipped])
+		skipped++;
+	size = 0;
+	while (skipped == start && size < len && s[start + size])
+		size++;
+	substr = malloc((size + 1) * sizeof(char));
 	if (!substr)
 		return ((char *) ft_mallocfailed("ft_substr"));
-	j = 0;
-	while (s[start] && j < len)
-		substr[j++] = s[start++];
-	substr[j] = '\0';
+	ft_memcpy(substr, s + skipped, size);
+	substr[size] = '\0';
 	return (substr);
 }

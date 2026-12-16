@@ -1,6 +1,8 @@
 all:	$(LIB) $(NAME)
 
-$(NAME):	$(OBJ)
+$(LIBFT) $(LIBMS): | $(LIB) ;
+
+$(NAME):	$(OBJ) $(LIBFT) $(LIBMS)
 	@$(CC) $(CFLAGS) -o $@ $(OBJ) $(LIBFT) $(LIBMS) $(LIBFT) -lreadline
 	@$(PRINT) $(BANNER)
 

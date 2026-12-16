@@ -76,12 +76,26 @@ int	execute_command(t_command *cmd, t_env *env)
 	return (status);
 }
 
+/* Directly nested groups share one subshell; returns the group content. */
+static t_ast_node	*ft_enter_group(t_ast_node *node, t_env *env)
+{
+	t_command	*holder;
+
+	while (node->type == NODE_GROUP)
+	{
+		holder = node->data;
+		if (holder && apply_redirections(holder->redirs, env) != 0)
+			ft_exit_shell(env->shell, 1);
+		node = node->left;
+	}
+	return (node);
+}
+
 /* A parenthesised group runs in a subshell. */
 int	ft_execute_group(t_ast_node *node, t_env *env)
 {
-	pid_t		pid;
-	int			status;
-	t_command	*holder;
+	pid_t	pid;
+	int		status;
 
 	pid = fork();
 	if (pid == -1)
@@ -89,10 +103,8 @@ int	ft_execute_group(t_ast_node *node, t_env *env)
 	if (pid == 0)
 	{
 		setup_execution_signals();
-		holder = node->data;
-		if (holder && apply_redirections(holder->redirs, env) != 0)
-			ft_exit_shell(env->shell, 1);
-		ft_exit_shell(env->shell, executor_from_ast(node->left, env));
+		node = ft_enter_group(node, env);
+		ft_exit_shell(env->shell, executor_from_ast(node, env));
 	}
 	setup_waiting_signals();
 	status = ft_wait_status(pid);

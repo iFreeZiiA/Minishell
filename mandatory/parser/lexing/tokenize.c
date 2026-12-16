@@ -12,17 +12,42 @@
 
 #include "../../../header/minishell.h"
 
+/* Pushes in front: ft_lex_simple reverses the list once at the end. */
 int	ft_add_tok(t_list **tokens, char *value, t_token_type type)
 {
-	t_content	content;
-	t_token		*token;
+	t_token	*token;
+	t_list	*node;
 
 	token = ft_new_token(value, type);
-	if (!token)
+	node = ft_lstnew_tok(token);
+	if (!node)
+	{
+		free(value);
+		free(token);
 		return (-1);
-	content.token = token;
-	ft_lstadd_back(tokens, content, TYPE_TOKEN);
+	}
+	node->next = *tokens;
+	if (*tokens)
+		(*tokens)->prev = node;
+	*tokens = node;
 	return (0);
+}
+
+static t_list	*ft_reverse_tokens(t_list *tokens)
+{
+	t_list	*head;
+	t_list	*next;
+
+	head = NULL;
+	while (tokens)
+	{
+		next = tokens->next;
+		tokens->next = tokens->prev;
+		tokens->prev = next;
+		head = tokens;
+		tokens = next;
+	}
+	return (head);
 }
 
 static int	ft_process_operator(t_list **tokens, char *line, int *i)
@@ -70,5 +95,5 @@ t_list	*ft_lex_simple(t_shell *shell)
 			if (ft_process_word(&tokens, line, &i) == -1)
 				return (ft_lstfree_t(tokens));
 	}
-	return (tokens);
+	return (ft_reverse_tokens(tokens));
 }

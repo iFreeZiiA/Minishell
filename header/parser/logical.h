@@ -130,8 +130,6 @@ t_ast_node	*ft_parse_simple_command_precedence(t_shell *shell, t_list *start,
  * @param token_copy Token à ajouter
  * @return int 1 si succès, 0 si erreur
  */
-int			ft_add_token_to_sublist_precedence(t_list **result,
-				t_token *token_copy);
 
 /**
  * @brief Crée une sous-liste de tokens pour le parsing de précédence

@@ -29,61 +29,33 @@ t_token	*ft_create_token_copy_precedence(t_list *curr)
 	return (token_copy);
 }
 
-int	ft_add_token_to_sublist_precedence(t_list **result, t_token *token_copy)
-{
-	t_list	*new_node;
-	t_list	*last;
-
-	new_node = ft_lstnew_tok(token_copy);
-	if (!new_node)
-		return (0);
-	if (!*result)
-		*result = new_node;
-	else
-	{
-		last = *result;
-		while (last->next)
-			last = last->next;
-		last->next = new_node;
-		new_node->prev = last;
-	}
-	return (1);
-}
-
-static int	ft_process_token_copy(t_list **result, t_list *curr)
-{
-	t_token	*token_copy;
-
-	token_copy = ft_create_token_copy_precedence(curr);
-	if (!token_copy)
-	{
-		ft_lstfree_t(*result);
-		return (0);
-	}
-	if (!ft_add_token_to_sublist_precedence(result, token_copy))
-	{
-		free(token_copy->value);
-		free(token_copy);
-		ft_lstfree_t(*result);
-		return (0);
-	}
-	return (1);
-}
-
+/* Built from the end so that each insertion is immediate. */
 t_list	*ft_create_token_sublist_precedence(t_list *start, t_list *end)
 {
 	t_list	*result;
-	t_list	*curr;
+	t_list	*node;
+	t_token	*copy;
 
 	if (!start || !end)
 		return (NULL);
 	result = NULL;
-	curr = start;
-	while (curr && curr != end->next)
+	while (end && end != start->prev)
 	{
-		if (!ft_process_token_copy(&result, curr))
+		copy = ft_create_token_copy_precedence(end);
+		node = ft_lstnew_tok(copy);
+		if (!node)
+		{
+			if (copy)
+				free(copy->value);
+			free(copy);
+			ft_lstfree_t(result);
 			return (NULL);
-		curr = curr->next;
+		}
+		node->next = result;
+		if (result)
+			result->prev = node;
+		result = node;
+		end = end->prev;
 	}
 	return (result);
 }
