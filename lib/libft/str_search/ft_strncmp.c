@@ -23,19 +23,12 @@
  */
 int	ft_strncmp(const char *s1, const char *s2, size_t n)
 {
-	unsigned char	*tab_s1;
-	unsigned char	*tab_s2;
-	size_t			i;
+	size_t	i;
 
-	tab_s1 = (unsigned char *) s1;
-	tab_s2 = (unsigned char *) s2;
 	if (n == 0)
 		return (0);
-	i = -1;
-	while (++i < n && ((*tab_s1 && *tab_s2)) && (*tab_s1 == *tab_s2))
-	{
-		tab_s1++;
-		tab_s2++;
-	}
-	return (*tab_s1 - *tab_s2);
+	i = 0;
+	while (i < n - 1 && s1[i] && s1[i] == s2[i])
+		i++;
+	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
 }

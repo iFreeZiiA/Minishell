@@ -21,7 +21,7 @@ t_ast_node	*ft_parse_simple_command_precedence(t_shell *shell, t_list *start,
 	sub_tokens = ft_create_token_sublist_precedence(start, end);
 	if (!sub_tokens)
 		return (NULL);
-	result = ft_parser(sub_tokens, shell);
+	result = ft_create_enhanced_command(sub_tokens, shell);
 	ft_free_token_sublist_precedence(sub_tokens);
 	return (result);
 }

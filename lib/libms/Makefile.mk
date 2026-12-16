@@ -4,7 +4,7 @@ NAME	= libms.a
 
 # ****************************** SHELL COMMAND ******************************* #
 
-CC			= clang
+CC			= cc
 RM			= rm
 FINDBYNAME	= find -name
 PRINT		= echo

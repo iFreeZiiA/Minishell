@@ -12,23 +12,6 @@
 
 #include "../../../../header/minishell.h"
 
-static void	ft_print_token_error_message(t_token *token)
-{
-	char	*token_name;
-
-	token_name = ft_get_token_name_for_error(token->type);
-	ft_printerr("bash: syntax error near unexpected token `%s'\n", token_name);
-}
-
-static void	ft_print_value_error_message(t_token *token)
-{
-	if (token->value)
-		ft_printerr("bash: syntax error near unexpected token `%s'\n",
-			token->value);
-	else
-		ft_printerr("bash: syntax error near unexpected token\n");
-}
-
 /**
  * @brief Affiche une erreur de syntaxe conforme à bash (fonction unifiée)
  * 
@@ -36,16 +19,12 @@ static void	ft_print_value_error_message(t_token *token)
  */
 void	ft_print_syntax_error_bash(t_token *token)
 {
-	if (!token)
-	{
-		ft_printerr("bash: syntax error near unexpected token `newline'\n");
-		return ;
-	}
-	if (token->type == TOKEN_PIPE || token->type == TOKEN_AND
-		|| token->type == TOKEN_OR || ft_is_redir_tok(token))
-		ft_print_token_error_message(token);
+	ft_putstr_fd("minishell: syntax error near unexpected token `", 2);
+	if (token && token->value)
+		ft_putstr_fd(token->value, 2);
 	else
-		ft_print_value_error_message(token);
+		ft_putstr_fd("newline", 2);
+	ft_putstr_fd("'\n", 2);
 }
 
 /**
@@ -106,7 +85,7 @@ int	ft_validate_quotes_in_input(char *input)
 	}
 	if (in_single_quote || in_double_quote)
 	{
-		ft_printerr("bash: syntax error: unterminated quoted string\n");
+		ft_printerr("minishell: syntax error: unterminated quoted string\n");
 		return (2);
 	}
 	return (0);

@@ -37,5 +37,12 @@ int	ft_validate_token_list(t_list *tokens)
 
 void	free_command_list(t_list *cmd_list)
 {
-	(void)cmd_list;
+	t_list	*next;
+
+	while (cmd_list)
+	{
+		next = cmd_list->next;
+		free(cmd_list);
+		cmd_list = next;
+	}
 }

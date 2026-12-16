@@ -62,7 +62,8 @@ static int	ft_match_recursive(const char *pattern, const char *string)
 	star_string = NULL;
 	while (*string)
 	{
-		if (*pattern == *string)
+		if (*pattern == *string
+			|| (*pattern == QUOTED_STAR && *string == '*'))
 		{
 			pattern++;
 			string++;

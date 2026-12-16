@@ -194,4 +194,6 @@ int			ft_is_redirect_token_type(t_token_type type);
 int			ft_count_tokens_by_type(t_list *tokens, t_token_type type);
 t_list		*ft_find_first_token_type(t_list *tokens, t_token_type type);
 
+t_ast_node	*ft_create_enhanced_command(t_list *tokens, t_shell *shell);
+
 #endif

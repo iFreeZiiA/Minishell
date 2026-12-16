@@ -53,33 +53,28 @@ static int	ft_validate_basic_input(char *input, t_shell *shell)
  * @param shell Structure shell
  * @return int 0 succès, -1 erreur
  */
+static int	ft_abort_parsing(t_shell *shell, int status)
+{
+	ft_cleanup_parsing_error(shell, shell->token);
+	shell->token = NULL;
+	return (status);
+}
+
 int	ft_parse_input(char *input, t_shell *shell)
 {
-	t_list	*tokens;
-	int		syntax_result;
-
 	if (ft_validate_basic_input(input, shell) != 0)
 		return (EXIT_FAILURE);
 	shell->current_line = input;
-	tokens = ft_lex_new(shell);
-	if (!tokens)
-	{
-		shell->ast = NULL;
+	shell->token = ft_lex_new(shell);
+	if (!shell->token)
 		return (EXIT_FAILURE);
-	}
-	shell->token = tokens;
-	syntax_result = ft_val_comp_syntax(input, shell->token);
-	if (syntax_result != 0)
-	{
-		ft_cleanup_parsing_error(shell, tokens);
-		return (EXIT_SYNTAX);
-	}
+	if (ft_val_comp_syntax(input, shell->token) != 0)
+		return (ft_abort_parsing(shell, EXIT_SYNTAX));
 	shell->ast = ft_parser(shell->token, shell);
 	if (!shell->ast)
-	{
-		ft_cleanup_parsing_error(shell, tokens);
-		return (EXIT_FAILURE);
-	}
+		return (ft_abort_parsing(shell, EXIT_FAILURE));
+	ft_lstfree_t(shell->token);
+	shell->token = NULL;
 	return (EXIT_SUCCESS);
 }
 

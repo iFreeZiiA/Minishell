@@ -18,54 +18,10 @@
  * @param end Token de fin (exclu)
  * @return t_list* Nouvelle liste contenant les tokens entre start et end
  */
-static t_list	*ft_extract_tokens_between(t_list *start, t_list *end)
-{
-	t_list		*result;
-	t_list		*current;
-	t_content	content;
-
-	if (!start || !end || start == end)
-		return (NULL);
-	result = NULL;
-	current = start->next;
-	while (current && current != end)
-	{
-		if (current->type == TYPE_TOKEN)
-		{
-			content.token = ft_new_token(
-					ft_strdup(current->content.token->value),
-					current->content.token->type);
-			if (!content.token)
-			{
-				ft_lstfree_t(result);
-				return (NULL);
-			}
-			ft_lstadd_back(&result, content, TYPE_TOKEN);
-		}
-		current = current->next;
-	}
-	return (result);
-}
 
 /**
  * @brief Crée un nœud de groupe AST
  */
-static t_ast_node	*ft_create_group_node(t_ast_node *result)
-{
-	t_ast_node	*group_node;
-
-	group_node = malloc(sizeof(t_ast_node));
-	if (!group_node)
-	{
-		ft_free_ast(result);
-		return (NULL);
-	}
-	group_node->type = NODE_GROUP;
-	group_node->data = NULL;
-	group_node->left = result;
-	group_node->right = NULL;
-	return (group_node);
-}
 
 /**
  * @brief Parse le contenu d'un groupe de parenthèses
@@ -76,22 +32,18 @@ static t_ast_node	*ft_create_group_node(t_ast_node *result)
  */
 t_ast_node	*ft_parse_group(t_shell *shell, t_list *start, t_list *end)
 {
-	t_list		*inner_tokens;
-	t_ast_node	*result;
+	t_ast_node	*node;
+	t_ast_node	*inner;
 
-	if (!shell || !start || !end)
+	if (!shell || !start || !end || start->next == end)
 		return (NULL);
-	if (start->content.token->type != TOKEN_PAREN_OPEN
-		|| end->content.token->type != TOKEN_PAREN_CLOSE)
+	inner = ft_parse_logical_with_parens(shell, start->next, end->prev);
+	if (!inner)
 		return (NULL);
-	inner_tokens = ft_extract_tokens_between(start, end);
-	if (!inner_tokens)
-		return (NULL);
-	result = ft_enhanced_parser(inner_tokens, shell);
-	ft_lstfree_t(inner_tokens);
-	if (!result)
-		return (NULL);
-	return (ft_create_group_node(result));
+	node = ft_create_operator_node(NODE_GROUP, inner, NULL);
+	if (!node)
+		ft_free_ast(inner);
+	return (node);
 }
 
 /**

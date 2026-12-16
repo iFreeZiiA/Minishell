@@ -12,32 +12,6 @@
 
 #include "../../../../header/minishell.h"
 
-static int	ft_val_input_tokens(t_list *tokens)
-{
-	int	result;
-
-	result = ft_val_syntax(tokens);
-	if (result != 0)
-		return (result);
-	result = ft_val_paren_bal(tokens);
-	if (result != 0)
-		return (result);
-	return (0);
-}
-
-static int	ft_val_cmd_struct(t_list *tokens)
-{
-	int	result;
-
-	result = ft_val_comp_cmds(tokens);
-	if (result != 0)
-		return (result);
-	result = ft_val_heredoc_syn(tokens);
-	if (result != 0)
-		return (result);
-	return (0);
-}
-
 int	ft_val_comp_syntax(char *input, t_list *tokens)
 {
 	int	result;
@@ -45,17 +19,9 @@ int	ft_val_comp_syntax(char *input, t_list *tokens)
 	if (!input)
 		return (0);
 	result = ft_validate_quotes_in_input(input);
-	if (result != 0)
+	if (result != 0 || !tokens)
 		return (result);
-	if (!tokens)
-		return (0);
-	result = ft_val_input_tokens(tokens);
-	if (result != 0)
-		return (result);
-	result = ft_val_cmd_struct(tokens);
-	if (result != 0)
-		return (result);
-	return (0);
+	return (ft_check_grammar(tokens));
 }
 
 int	ft_is_empty_ws(char *input)
@@ -79,7 +45,7 @@ int	ft_check_paren(int *paren_count)
 	(*paren_count)--;
 	if (*paren_count < 0)
 	{
-		ft_printerr("bash: syntax error near unexpected token `)'\n");
+		ft_printerr("minishell: syntax error near unexpected token `)'\n");
 		return (2);
 	}
 	return (0);

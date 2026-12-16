@@ -5,7 +5,7 @@ NAME_BNS	= minishell_bns
 
 # ****************************** SHELL COMMAND ******************************* #
 
-CC			= clang
+CC			= cc
 CFLAGS		= -Wall -Wextra -Werror
 RM			= rm -f
 PRINT		= echo

@@ -15,22 +15,17 @@
 int	find_env_var(char **env, const char *key)
 {
 	int		i;
-	size_t	key_len;
-	char	*equal_pos;
+	size_t	len;
 
 	if (!env || !key)
 		return (-1);
-	key_len = ft_strlen(key);
+	len = ft_strlen(key);
 	i = 0;
 	while (env[i])
 	{
-		equal_pos = ft_strchr(env[i], '=');
-		if (equal_pos)
-		{
-			if ((equal_pos - env[i]) == (int)key_len
-				&& !strncmp(env[i], key, key_len))
-				return (i);
-		}
+		if (!ft_strncmp(env[i], key, len)
+			&& (env[i][len] == '=' || env[i][len] == '\0'))
+			return (i);
 		i++;
 	}
 	return (-1);
@@ -56,7 +51,7 @@ static int	replace_existing_var(char ***env, int idx, char *new)
 	return (0);
 }
 
-static int	add_new_var(char ***env, char *new)
+int	add_new_var(char ***env, char *new)
 {
 	char	**new_env;
 	int		env_size;

@@ -54,6 +54,9 @@ static void	ft_free_redirections_list(t_list *redirs)
 		next = curr->next;
 		if (curr->content.redir)
 		{
+			if (curr->content.redir->type == REDIR_HEREDOC
+				&& curr->content.redir->fd >= 0)
+				close(curr->content.redir->fd);
 			free(curr->content.redir->file);
 			free(curr->content.redir);
 		}
@@ -89,7 +92,7 @@ void	ft_free_cmd(t_command *cmd)
  */
 static void	ft_free_node_data(t_ast_node *ast)
 {
-	if (ast->type == NODE_COMMAND && ast->data)
+	if (ast->data)
 		ft_free_cmd((t_command *)ast->data);
 }
 

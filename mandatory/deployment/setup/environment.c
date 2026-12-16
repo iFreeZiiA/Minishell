@@ -34,3 +34,34 @@ char	*ft_strjoin_three(const char *s1, const char *s2, const char *s3)
 	free(temp);
 	return (result);
 }
+
+/* Value of a variable, or NULL when unset. The string is not a copy. */
+char	*ft_env_get(t_env *env, const char *key)
+{
+	int		idx;
+	char	*equal;
+
+	idx = find_env_var(env->env_vars, key);
+	if (idx < 0)
+		return (NULL);
+	equal = ft_strchr(env->env_vars[idx], '=');
+	if (!equal)
+		return (NULL);
+	return (equal + 1);
+}
+
+int	ft_is_identifier(const char *s, size_t len)
+{
+	size_t	i;
+
+	if (!len || (!ft_isalpha(s[0]) && s[0] != '_'))
+		return (0);
+	i = 1;
+	while (i < len)
+	{
+		if (!ft_isalnum(s[i]) && s[i] != '_')
+			return (0);
+		i++;
+	}
+	return (1);
+}

@@ -12,53 +12,44 @@
 
 #include "../../header/minishell.h"
 
-static int	ft_execute_builtin_parent(t_command *cmd, t_env *env)
+/* Builtins (and bare redirections) run in the shell: std fds are restored. */
+static int	ft_execute_in_parent(t_command *cmd, t_env *env)
 {
-	char	**env_backup;
-	int		result;
+	int	saved[2];
+	int	result;
 
-	if (apply_redirections(cmd->redirs) != 0)
-		return (1);
-	ft_expand_command_args(cmd, env);
-	env_backup = env->env_vars;
-	result = run_builtin(cmd->args, &env->env_vars);
-	if (env->env_vars != env_backup && env->env_vars != NULL)
+	saved[0] = dup(STDIN_FILENO);
+	saved[1] = dup(STDOUT_FILENO);
+	result = 1;
+	if (apply_redirections(cmd->redirs, env) == 0)
 	{
-		env->last_exit_code = result;
+		result = 0;
+		if (cmd->args[0])
+			result = run_builtin(cmd->args, env);
 	}
+	dup2(saved[0], STDIN_FILENO);
+	dup2(saved[1], STDOUT_FILENO);
+	close(saved[0]);
+	close(saved[1]);
 	return (result);
 }
 
-static int	ft_is_parent_builtin(char *cmd)
+int	ft_wait_status(pid_t pid)
 {
-	if (!ft_strcmp(cmd, "cd") || !ft_strcmp(cmd, "export"))
-		return (1);
-	if (!ft_strcmp(cmd, "unset") || !ft_strcmp(cmd, "exit"))
-		return (1);
-	return (0);
-}
+	int	status;
 
-static void	ft_execute_child_process(t_command *cmd, t_env *env)
-{
-	char	*cmd_path;
-
-	setup_execution_signals();
-	if (apply_redirections(cmd->redirs) != 0)
-		exit(1);
-	if (is_builtin(cmd->args[0]))
-		exit(run_builtin(cmd->args, &env->env_vars));
-	cmd_path = get_path(cmd->args[0], env->env_vars);
-	if (!cmd_path)
+	if (waitpid(pid, &status, 0) == -1)
+		return (1);
+	if (!WIFSIGNALED(status))
+		return (WEXITSTATUS(status));
+	if (WTERMSIG(status) == SIGQUIT)
+		ft_putstr_fd("Quit (core dumped)\n", 2);
+	if (WTERMSIG(status) == SIGINT)
 	{
-		ft_printerr("minishell: command not found: ");
-		ft_printerr(cmd->args[0]);
-		ft_printerr("\n");
-		exit(127);
+		g_sig = SIGINT;
+		ft_putchar_fd('\n', 2);
 	}
-	execve(cmd_path, cmd->args, env->env_vars);
-	free(cmd_path);
-	ft_printerr("minishell: execve");
-	exit(127);
+	return (128 + WTERMSIG(status));
 }
 
 int	execute_command(t_command *cmd, t_env *env)
@@ -66,25 +57,45 @@ int	execute_command(t_command *cmd, t_env *env)
 	pid_t	pid;
 	int		status;
 
-	if (is_builtin(cmd->args[0]) && ft_is_parent_builtin(cmd->args[0]))
-		return (ft_execute_builtin_parent(cmd, env));
 	ft_expand_command_args(cmd, env);
+	if (!cmd->args[0] || is_builtin(cmd->args[0]))
+		return (ft_execute_in_parent(cmd, env));
 	pid = fork();
 	if (pid == -1)
-		return (ft_printerr("minishell : fork"), 1);
+		return (perror("minishell: fork"), 1);
 	if (pid == 0)
-		ft_execute_child_process(cmd, env);
-	signal(SIGINT, SIG_IGN);
-	signal(SIGQUIT, SIG_IGN);
-	waitpid(pid, &status, 0);
-	restore_interactive_signals();
-	if (WIFSIGNALED(status))
 	{
-		if (WTERMSIG(status) == SIGQUIT)
-			write(2, "Quit (core dumped)\n", 19);
-		return (128 + WTERMSIG(status));
+		setup_execution_signals();
+		if (apply_redirections(cmd->redirs, env) != 0)
+			ft_exit_shell(env->shell, 1);
+		ft_execute_child_command(cmd, env);
 	}
-	if (WIFEXITED(status))
-		return (WEXITSTATUS(status));
+	setup_waiting_signals();
+	status = ft_wait_status(pid);
+	restore_interactive_signals();
+	return (status);
+}
+
+/* A parenthesised group runs in a subshell. */
+int	ft_execute_group(t_ast_node *node, t_env *env)
+{
+	pid_t		pid;
+	int			status;
+	t_command	*holder;
+
+	pid = fork();
+	if (pid == -1)
+		return (perror("minishell: fork"), 1);
+	if (pid == 0)
+	{
+		setup_execution_signals();
+		holder = node->data;
+		if (holder && apply_redirections(holder->redirs, env) != 0)
+			ft_exit_shell(env->shell, 1);
+		ft_exit_shell(env->shell, executor_from_ast(node->left, env));
+	}
+	setup_waiting_signals();
+	status = ft_wait_status(pid);
+	restore_interactive_signals();
 	return (status);
 }

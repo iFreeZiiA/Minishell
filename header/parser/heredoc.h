@@ -20,21 +20,21 @@
  * @param redir Redirection heredoc
  * @return int 0 succès, -1 erreur
  */
-int		ft_handle_heredoc(t_redir *redir);
+int		ft_handle_heredoc(t_redir *redir, t_env *env);
 
 /**
  * @brief Traite tous les heredocs d'une commande
  * @param cmd Commande contenant les redirections
  * @return int 0 succès, -1 erreur
  */
-int		ft_process_heredocs(t_command *cmd);
+int		ft_process_heredocs(t_command *cmd, t_env *env);
 
 /**
  * @brief Lit une ligne du heredoc depuis stdin
  * @param delimiter Délimiteur de fin
  * @return char* Ligne lue ou NULL si délimiteur trouvé
  */
-char	*ft_read_heredoc_line(char *delimiter);
+char	*ft_read_heredoc_line(void);
 
 /**
  * @brief Écrit le contenu dans le pipe
@@ -42,7 +42,6 @@ char	*ft_read_heredoc_line(char *delimiter);
  * @param write_fd Descripteur d'écriture
  * @return int 0 succès, -1 erreur
  */
-int		ft_write_to_pipe(char *content, int write_fd);
 
 /**
  * @brief Accumule les lignes du heredoc
@@ -50,6 +49,5 @@ int		ft_write_to_pipe(char *content, int write_fd);
  * @param line Nouvelle ligne
  * @return char* Nouveau contenu
  */
-char	*ft_append_line(char *content, char *line);
 
 #endif

@@ -12,83 +12,51 @@
 
 #include "../../header/minishell.h"
 
-static char	*get_env_value_shell(t_shell *shell, const char *key)
+static char	*get_cd_target(char **args, t_env *env)
 {
-	char	**env;
-	size_t	len;
-	int		i;
-
-	if (!shell || !shell->env || !shell->env->env_vars)
-		return (NULL);
-	env = shell->env->env_vars;
-	len = ft_strlen(key);
-	i = 0;
-	while (env[i])
-	{
-		if (!strncmp(env[i], key, len) && env[i][len] == '=')
-			return (env[i] + len + 1);
-		i++;
-	}
-	return (NULL);
-}
-
-static char	*get_cd_target(char **args, t_shell *shell)
-{
+	char	*name;
 	char	*target;
 
-	target = NULL;
+	if (args[1] && args[2])
+		return (ft_error("cd", "too many arguments"), NULL);
+	name = NULL;
 	if (!args[1])
-	{
-		target = get_env_value_shell(shell, "HOME");
-		if (!target)
-		{
-			ft_printerr("minishell: cd: HOME not set\n");
-			return (NULL);
-		}
-	}
+		name = "HOME";
 	else if (!ft_strcmp(args[1], "-"))
-	{
-		target = get_env_value_shell(shell, "OLDPWD");
-		if (!target)
-		{
-			ft_printerr("minishell: cd: OLDPWD not set\n");
-			return (NULL);
-		}
-		ft_printf("%s\n", target);
-	}
-	else
-		target = args[1];
+		name = "OLDPWD";
+	if (!name)
+		return (args[1]);
+	target = ft_env_get(env, name);
+	if (!target && !args[1])
+		ft_error("cd", "HOME not set");
+	else if (!target)
+		ft_error("cd", "OLDPWD not set");
+	else if (args[1])
+		ft_putendl_fd(target, 1);
 	return (target);
 }
 
-static int	ft_update_shell_env(t_shell *shell, const char *key,
-		const char *value)
-{
-	return (update_env_var(&(shell->env->env_vars), key, value));
-}
-
-int	builtin_cd(char **args, t_shell *shell)
+int	builtin_cd(char **args, t_env *env)
 {
 	char	*target;
 	char	*oldpwd;
 	char	*newpwd;
 
-	oldpwd = getcwd(NULL, 0);
-	target = get_cd_target(args, shell);
+	target = get_cd_target(args, env);
 	if (!target)
-	{
-		free(oldpwd);
 		return (1);
-	}
-	if (chdir(target) != 0)
+	oldpwd = getcwd(NULL, 0);
+	if (*target && chdir(target) != 0)
 	{
-		perror("minishell: cd");
+		ft_error(target, strerror(errno));
 		free(oldpwd);
 		return (1);
 	}
 	newpwd = getcwd(NULL, 0);
-	ft_update_shell_env(shell, "OLDPWD", oldpwd);
-	ft_update_shell_env(shell, "PWD", newpwd);
+	if (oldpwd)
+		update_env_var(&env->env_vars, "OLDPWD", oldpwd);
+	if (newpwd)
+		update_env_var(&env->env_vars, "PWD", newpwd);
 	free(oldpwd);
 	free(newpwd);
 	return (0);

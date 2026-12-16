@@ -20,8 +20,8 @@
 t_ast_node	*ft_parse_parentheses_expression(t_shell *shell, t_list *tokens);
 t_ast_node	*ft_parse_group(t_shell *shell, t_list *start, t_list *end);
 t_ast_node	*ft_parse_with_parentheses(t_shell *shell, t_list *tokens);
-t_ast_node	*ft_handle_parentheses_in_expression(t_shell *shell, t_list
-				*tokens);
+t_ast_node	*ft_handle_parentheses_in_expression(t_shell *shell,
+				t_list *tokens);
 t_ast_node	*ft_parse_logical_with_parens(t_shell *shell, t_list *start,
 				t_list *end);
 

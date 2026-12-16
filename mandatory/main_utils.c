@@ -12,72 +12,72 @@
 
 #include "../header/minishell.h"
 
-int	ft_exit_check(char *input)
+/* End of input (Ctrl-D): the shell leaves. */
+int	ft_exit_check(char *input, int is_interactive)
 {
-	if (!input || !ft_strcmp(input, "exit"))
+	if (input)
+		return (0);
+	if (is_interactive)
+		ft_putstr_fd("exit\n", 2);
+	return (-1);
+}
+
+/*
+** Reads byte by byte so that nothing is consumed past the newline: commands
+** reading stdin must get the rest of a piped script.
+*/
+char	*ft_read_fd_line(int fd)
+{
+	char	*line;
+	char	*bigger;
+	size_t	len;
+	char	c;
+
+	len = 0;
+	line = NULL;
+	while (read(fd, &c, 1) == 1)
 	{
-		if (input)
-			free(input);
-		write(1, "exit\n", 5);
-		return (-1);
+		bigger = ft_calloc(len + 2, 1);
+		if (!bigger)
+			break ;
+		if (line)
+			ft_memcpy(bigger, line, len);
+		free(line);
+		line = bigger;
+		if (c == '\n')
+			break ;
+		line[len++] = c;
 	}
-	return (0);
+	return (line);
 }
 
 char	*ft_read_input(int is_interactive)
 {
-	char	*input;
-	size_t	len;
-
 	if (is_interactive)
-		input = readline("\001\033[1;35m\002minishell$ \001\033[0m\002");
-	else
-	{
-		len = 0;
-		input = NULL;
-		if (getline(&input, &len, stdin) == -1)
-		{
-			free(input);
-			return (NULL);
-		}
-		len = ft_strlen(input);
-		if (len > 0 && input[len - 1] == '\n')
-			input[len - 1] = '\0';
-	}
-	return (input);
+		return (readline("\001\033[1;35m\002minishell$ \001\033[0m\002"));
+	return (ft_read_fd_line(STDIN_FILENO));
 }
 
-static int	ft_check_substitutions(char *input, t_shell *shell,
-							int is_interactive)
+void	ft_error(const char *context, const char *message)
 {
-	if (ft_validate_substitutions(input) != 0)
+	ft_putstr_fd("minishell: ", 2);
+	if (context)
 	{
-		shell->last_exit_code = EXIT_SYNTAX;
-		if (!is_interactive)
-			return (-1);
-		return (1);
+		ft_putstr_fd((char *)context, 2);
+		ft_putstr_fd(": ", 2);
 	}
-	return (0);
+	ft_putendl_fd((char *)message, 2);
 }
 
 int	ft_validate_input(char *input, t_shell *shell, int is_interactive)
 {
-	int	syntax_result;
-
-	if (ft_strlen(input) > 100000)
-	{
-		write(2, "minishell: command too long\n", 29);
-		return (1);
-	}
 	if (ft_is_empty_ws(input))
 		return (1);
-	syntax_result = ft_validate_quotes_in_input(input);
-	if (syntax_result != 0)
-	{
-		shell->last_exit_code = EXIT_SYNTAX;
-		if (!is_interactive)
-			return (-1);
-		return (1);
-	}
-	return (ft_check_substitutions(input, shell, is_interactive));
+	if (ft_validate_quotes_in_input(input) == 0
+		&& ft_validate_substitutions(input) == 0)
+		return (0);
+	shell->env->last_exit_code = EXIT_SYNTAX;
+	if (!is_interactive)
+		return (-1);
+	return (1);
 }

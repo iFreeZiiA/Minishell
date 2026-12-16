@@ -15,4 +15,6 @@
 
 void	ft_cleanup(t_shell *shell, int status);
 
+void	ft_exit_shell(t_shell *shell, int status);
+
 #endif

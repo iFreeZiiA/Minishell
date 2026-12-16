@@ -76,8 +76,6 @@ int	ft_parse_redir(t_shell *shell, t_list *tokens, t_command *cmd)
 		}
 		current = current->next;
 	}
-	if (ft_check_redir_conf(cmd->redirs) != 0)
-		return (-1);
 	return (0);
 }
 

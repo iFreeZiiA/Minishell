@@ -12,101 +12,67 @@
 
 #include "../../header/minishell.h"
 
-static void	add_command_node(t_list **cmds, t_command *cmd)
+/* Flattens a pipeline: each element of the list is one stage (an AST node). */
+static void	ft_collect_stages(t_ast_node *ast, t_list **stages)
 {
-	t_list	*node;
-	t_list	*tmp;
+	t_content	content;
 
-	node = ft_lstnew_cmd(cmd);
-	if (!node)
-		return ;
-	if (!*cmds)
+	if (ast->type == NODE_PIPE)
 	{
-		*cmds = node;
+		ft_collect_stages(ast->left, stages);
+		ft_collect_stages(ast->right, stages);
 		return ;
 	}
-	tmp = *cmds;
-	while (tmp->next)
-		tmp = tmp->next;
-	tmp->next = node;
-	node->prev = tmp;
-}
-
-static t_list	*ft_handle_pipe_node(t_ast_node *ast)
-{
-	t_list	*left;
-	t_list	*right;
-	t_list	*tmp;
-
-	left = ast_to_command_list(ast->left);
-	right = ast_to_command_list(ast->right);
-	if (!left || !right)
-	{
-		if (left)
-			return (left);
-		return (right);
-	}
-	tmp = left;
-	while (tmp->next)
-		tmp = tmp->next;
-	tmp->next = right;
-	right->prev = tmp;
-	return (left);
+	content.generic = ast;
+	ft_lstadd_back(stages, content, TYPE_GENERIC);
 }
 
 t_list	*ast_to_command_list(t_ast_node *ast)
 {
-	t_list	*cmds;
+	t_list	*stages;
 
-	cmds = NULL;
-	if (!ast)
-		return (NULL);
-	if (ast->type == NODE_PIPE)
-		return (ft_handle_pipe_node(ast));
-	else if (ast->type == NODE_COMMAND)
-		add_command_node(&cmds, (t_command *)ast->data);
-	else if (ast->type == NODE_GROUP)
-		return (ast_to_command_list(ast->left));
-	else if (ast->type == NODE_AND || ast->type == NODE_OR)
-		return (ast_to_command_list(ast->left));
-	return (cmds);
+	stages = NULL;
+	if (ast)
+		ft_collect_stages(ast, &stages);
+	return (stages);
 }
 
 static int	ft_execute_logical_node(t_ast_node *ast, t_env *env)
 {
-	int	left_status;
+	int	status;
 
-	left_status = executor_from_ast(ast->left, env);
-	if (ast->type == NODE_AND)
-	{
-		if (left_status == 0)
-			return (executor_from_ast(ast->right, env));
-		return (left_status);
-	}
-	else if (ast->type == NODE_OR)
-	{
-		if (left_status != 0)
-			return (executor_from_ast(ast->right, env));
-		return (left_status);
-	}
-	return (left_status);
+	status = executor_from_ast(ast->left, env);
+	if (env->should_exit || g_sig == SIGINT)
+		return (status);
+	if ((ast->type == NODE_AND && status == 0)
+		|| (ast->type == NODE_OR && status != 0))
+		return (executor_from_ast(ast->right, env));
+	return (status);
+}
+
+static int	ft_execute_node(t_ast_node *ast, t_env *env)
+{
+	t_list	*stages;
+	int		status;
+
+	if (ast->type == NODE_AND || ast->type == NODE_OR)
+		return (ft_execute_logical_node(ast, env));
+	if (ast->type == NODE_GROUP)
+		return (ft_execute_group(ast, env));
+	if (ast->type == NODE_COMMAND)
+		return (execute_command((t_command *)ast->data, env));
+	stages = ast_to_command_list(ast);
+	if (!stages)
+		return (1);
+	status = execute_pipe(stages, env);
+	free_command_list(stages);
+	return (status);
 }
 
 int	executor_from_ast(t_ast_node *ast, t_env *env)
 {
-	t_list	*cmds;
-	int		status;
-
 	if (!ast)
 		return (1);
-	if (ast->type == NODE_AND || ast->type == NODE_OR)
-		return (ft_execute_logical_node(ast, env));
-	else if (ast->type == NODE_GROUP)
-		return (executor_from_ast(ast->left, env));
-	cmds = ast_to_command_list(ast);
-	if (!cmds)
-		return (1);
-	status = execute_pipe(cmds, env);
-	free_command_list(cmds);
-	return (status);
+	env->last_exit_code = ft_execute_node(ast, env);
+	return (env->last_exit_code);
 }

@@ -72,9 +72,6 @@ static int	ft_process_variable(char **result, int *i, char **envp,
 		free(var_name);
 		free(var_value);
 		*result = new_result;
-		// Avancer i à la fin du remplacement au lieu de recommencer à 0
-		*i += replacement_len;
-		// Avancer i à la fin du remplacement au lieu de recommencer à 0
 		*i += replacement_len;
 		return (1);
 	}
@@ -88,16 +85,8 @@ char	*ft_exp_string(char *str, char **envp, t_shell *shell)
 
 	if (!str || !envp)
 		return (ft_strdup(str));
-	// Vérifier si la chaîne était entourée de guillemets simples (marquée par \x01)
 	if (str[0] == '\x01')
 	{
-		// Retourner la chaîne sans le marqueur et sans expansion
-		return (ft_strdup(str + 1));
-	}
-	// Vérifier si la chaîne était entourée de guillemets simples (marquée par \x01)
-	if (str[0] == '\x01')
-	{
-		// Retourner la chaîne sans le marqueur et sans expansion
 		return (ft_strdup(str + 1));
 	}
 	if (ft_strlen(str) >= 2 && str[0] == '\'' && str[ft_strlen(str) - 1]

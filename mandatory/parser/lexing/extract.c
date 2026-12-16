@@ -39,7 +39,7 @@ char	*ft_ext_word(char *line, int *i)
 	}
 	len = *i - start;
 	word = ft_substr(line, start, len);
-	return (ft_process_quoted_word(word));
+	return (word);
 }
 
 char	*ft_ext_op(char *line, int *i)

@@ -12,28 +12,39 @@
 
 #include "../../header/minishell.h"
 
-static void	ft_create_temp_shell(t_shell *temp_shell, t_env *env)
+/* export NAME=value keeps its value as a single word. */
+static int	ft_expansion_flags(char **raw, int i)
 {
-	temp_shell->env = env;
+	char	*equal;
+	size_t	len;
+
+	equal = ft_strchr(raw[i], '=');
+	if (i == 0 || ft_strcmp(raw[0], "export") || !equal)
+		return (EXP_SPLIT | EXP_GLOB);
+	len = equal - raw[i];
+	if (len && raw[i][len - 1] == '+')
+		len--;
+	if (ft_is_identifier(raw[i], len))
+		return (0);
+	return (EXP_SPLIT | EXP_GLOB);
 }
 
 void	ft_expand_command_args(t_command *cmd, t_env *env)
 {
-	t_shell	temp_shell;
-	int		i;
+	t_match_data	out;
+	int				i;
 
-	if (!cmd || !cmd->args || !env)
+	if (!cmd || !cmd->args || !env || !ft_array_init(&out))
 		return ;
-	ft_create_temp_shell(&temp_shell, env);
 	i = 0;
 	while (cmd->args[i])
 	{
-		if (ft_should_skip_expansion(cmd->args[0], i, cmd->args[i]))
-			ft_process_special_arg(&cmd->args[i]);
-		else
-			ft_process_normal_arg(&cmd->args[i], env->env_vars, &temp_shell);
+		ft_expand_word(env, cmd->args[i], ft_expansion_flags(cmd->args, i),
+			&out);
 		i++;
 	}
+	ft_free_arr(cmd->args);
+	cmd->args = out.matches;
 }
 
 int	is_builtin(char *cmd)

@@ -53,3 +53,8 @@ dkms.conf
 
 
 .vscode
+# Build outputs
+/minishell
+/obj/
+/utils/
+__pycache__/

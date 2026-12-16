@@ -5,11 +5,10 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: jjorda <jjorda@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: Invalid date        by                   #+#    #+#             */
+/*   Created: 2025/08/09 16:42:22 by jjorda           #+#    #+#             */
 /*   Updated: 2025/08/09 16:42:22 by jjorda           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 
 #include "../../../header/minishell.h"
 
@@ -18,12 +17,6 @@ char	*ft_rm_quotes(char *str)
 	int		len;
 	char	*result;
 
-	// Gérer les chaînes marquées comme étant des guillemets simples
-	if (str && str[0] == '\x01')
-	{
-		return (ft_strdup(str + 1));
-	}
-	// Gérer les chaînes marquées comme étant des guillemets simples
 	if (str && str[0] == '\x01')
 	{
 		return (ft_strdup(str + 1));
@@ -73,6 +66,5 @@ t_list	*ft_lex_new(t_shell *shell)
 	tokens = ft_lex_simple(shell);
 	if (!tokens)
 		return (NULL);
-	ft_expand_wildcards(shell, &tokens);
 	return (tokens);
 }

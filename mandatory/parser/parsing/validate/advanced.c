@@ -16,7 +16,7 @@ static int	ft_check_final_bal(int paren_count)
 {
 	if (paren_count > 0)
 	{
-		ft_printerr("bash: syntax error: unexpected end of file\n");
+		ft_printerr("minishell: syntax error: unexpected end of file\n");
 		return (2);
 	}
 	return (0);
@@ -80,7 +80,7 @@ static int	ft_val_heredoc_delim(t_list *current)
 
 	if (!current->next)
 	{
-		ft_printerr("bash: syntax error near unexpected token `newline'\n");
+		ft_printerr("minishell: syntax error near unexpected token `newline'\n");
 		return (2);
 	}
 	next_token = (t_token *)current->next->content.token;

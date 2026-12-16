@@ -31,6 +31,7 @@
 # include "minishell_executor.h"
 # include "signals.h"
 # include "executor.h"
+# include "expansion.h"
 # include "deployment/cleanup.h"
 
 # include <readline/readline.h>
@@ -39,10 +40,13 @@
 # include <fcntl.h>
 # include <errno.h>
 # include <dirent.h>
+# include <sys/stat.h>
 
 /* ********************************** MAIN UTILS *************************** */
 
-int		ft_exit_check(char *input);
+int		ft_exit_check(char *input, int is_interactive);
+char	*ft_read_fd_line(int fd);
+void	ft_error(const char *context, const char *message);
 char	*ft_read_input(int is_interactive);
 int		ft_validate_input(char *input, t_shell *shell, int is_interactive);
 int		ft_handle_parse_error(t_shell *shell, int parse_result,

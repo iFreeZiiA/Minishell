@@ -151,4 +151,6 @@ int		ft_process_pipe_validation(t_list *current, int *has_command,
 int		ft_process_logical_validation(t_list *current, int *has_command,
 			int *consecutive_ops);
 
+int		ft_check_grammar(t_list *tokens);
+
 #endif

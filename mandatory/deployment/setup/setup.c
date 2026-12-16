@@ -66,14 +66,28 @@ int	ft_setenv(t_shell *shell, char **env)
 		return (-1);
 	shell->env->local_env = NULL;
 	shell->env->last_exit_code = 0;
+	shell->env->should_exit = 0;
+	shell->env->shell = shell;
 	return (0);
+}
+
+static void	ft_increment_shlvl(t_env *env)
+{
+	char	*level;
+
+	level = ft_env_get(env, "SHLVL");
+	if (level)
+		level = ft_itoa(ft_atoi(level) + 1);
+	else
+		level = ft_itoa(1);
+	if (level)
+		update_env_var(&env->env_vars, "SHLVL", level);
+	free(level);
 }
 
 int	ft_setup(t_shell *shell, char **env)
 {
 	if (!shell || !env)
-		return (-1);
-	if (ft_setenv(shell, env) == -1)
 		return (-1);
 	shell->current_line = NULL;
 	shell->signal_received = 0;
@@ -81,5 +95,8 @@ int	ft_setup(t_shell *shell, char **env)
 	shell->ast = NULL;
 	shell->token = NULL;
 	shell->last_exit_code = 0;
+	if (ft_setenv(shell, env) == -1)
+		return (-1);
+	ft_increment_shlvl(shell->env);
 	return (0);
 }

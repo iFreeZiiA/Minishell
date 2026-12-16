@@ -19,12 +19,12 @@ static int	ft_check_substitution(char *input, int i, int in_single_quote)
 {
 	if (!in_single_quote && input[i] == '$' && input[i + 1] == '(')
 	{
-		write(2, "minishell: command substitution not supported\n", 47);
+		ft_error(NULL, "command substitution not supported");
 		return (1);
 	}
 	else if (!in_single_quote && input[i] == '$' && input[i + 1] == '{')
 	{
-		write(2, "minishell: parameter expansion not supported\n", 46);
+		ft_error(NULL, "parameter expansion not supported");
 		return (1);
 	}
 	return (0);

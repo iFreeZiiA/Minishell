@@ -5,7 +5,7 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: jjorda <jjorda@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: Invalid date        by                   #+#    #+#             */
+/*   Created: 2025/08/09 16:49:08 by jjorda           #+#    #+#             */
 /*   Updated: 2025/08/09 16:49:08 by jjorda           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
@@ -37,6 +37,7 @@ void	setup_execution_signals(void)
 
 void	restore_interactive_signals(void)
 {
+	rl_event_hook = NULL;
 	signal(SIGINT, handle_sigint);
 	signal(SIGQUIT, SIG_IGN);
 }

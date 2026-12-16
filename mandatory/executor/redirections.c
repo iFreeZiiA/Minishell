@@ -12,66 +12,55 @@
 
 #include "../../header/minishell.h"
 
-static int	ft_handle_redir_in(t_redir *r)
+static int	ft_open_on(const char *file, int flags, int target)
 {
 	int	fd;
 
-	fd = open(r->file, O_RDONLY);
-	if (fd < 0 || dup2(fd, STDIN_FILENO) < 0)
-		return (perror("minishell: redir"), close(fd), 1);
+	fd = open(file, flags, 0644);
+	if (fd < 0)
+		return (ft_error(file, strerror(errno)), 1);
+	if (dup2(fd, target) < 0)
+		return (perror("minishell: dup2"), close(fd), 1);
 	close(fd);
 	return (0);
 }
 
-static int	ft_handle_redir_out(t_redir *r)
+static int	ft_open_redir(t_redir *r, const char *file)
 {
-	int	fd;
-
-	fd = open(r->file, O_CREAT | O_WRONLY | O_TRUNC, 0644);
-	if (fd < 0 || dup2(fd, STDOUT_FILENO) < 0)
-		return (perror("minishell: redir"), close(fd), 1);
-	close(fd);
-	return (0);
+	if (r->type == REDIR_IN)
+		return (ft_open_on(file, O_RDONLY, STDIN_FILENO));
+	if (r->type == REDIR_OUT)
+		return (ft_open_on(file, O_CREAT | O_WRONLY | O_TRUNC,
+				STDOUT_FILENO));
+	return (ft_open_on(file, O_CREAT | O_WRONLY | O_APPEND, STDOUT_FILENO));
 }
 
-static int	ft_handle_redir_append(t_redir *r)
+static int	ft_apply_one(t_redir *r, t_env *env)
 {
-	int	fd;
+	t_match_data	target;
+	int				result;
 
-	fd = open(r->file, O_CREAT | O_WRONLY | O_APPEND, 0644);
-	if (fd < 0 || dup2(fd, STDOUT_FILENO) < 0)
-		return (perror("minishell: redir"), close(fd), 1);
-	close(fd);
-	return (0);
+	if (r->type == REDIR_HEREDOC)
+		return (dup2(r->fd, STDIN_FILENO) < 0);
+	if (!ft_array_init(&target))
+		return (1);
+	ft_expand_word(env, r->file, EXP_SPLIT | EXP_GLOB, &target);
+	if (target.count != 1)
+	{
+		ft_error(r->file, "ambiguous redirect");
+		result = 1;
+	}
+	else
+		result = ft_open_redir(r, target.matches[0]);
+	ft_free_arr(target.matches);
+	return (result);
 }
 
-static int	ft_handle_redir_heredoc(t_redir *r)
+int	apply_redirections(t_list *redirs, t_env *env)
 {
-	if (r->fd < 0 || dup2(r->fd, STDIN_FILENO) < 0)
-		return (perror("minishell: heredoc"), 1);
-	close(r->fd);
-	return (0);
-}
-
-int	apply_redirections(t_list *redirs)
-{
-	t_redir	*r;
-
 	while (redirs)
 	{
-		if (redirs->type != TYPE_REDIR)
-			return (1);
-		r = redirs->content.redir;
-		if (r->type == REDIR_IN && ft_handle_redir_in(r) != 0)
-			return (1);
-		else if (r->type == REDIR_OUT && ft_handle_redir_out(r) != 0)
-			return (1);
-		else if (r->type == REDIR_APPEND && ft_handle_redir_append(r) != 0)
-			return (1);
-		else if (r->type == REDIR_HEREDOC && ft_handle_redir_heredoc(r) != 0)
-			return (1);
-		else if (r->type != REDIR_IN && r->type != REDIR_OUT
-			&& r->type != REDIR_APPEND && r->type != REDIR_HEREDOC)
+		if (ft_apply_one(redirs->content.redir, env) != 0)
 			return (1);
 		redirs = redirs->next;
 	}

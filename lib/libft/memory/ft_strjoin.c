@@ -21,7 +21,7 @@ static char	*ft_strmalloc(char const *s1, char const *s2)
 	len_s1 = ft_strlen(s1);
 	len_s2 = ft_strlen(s2);
 	if (!len_s1 && !len_s2)
-		return (malloc(1));
+		return ((char *) ft_calloc(1, 1));
 	str = (char *) malloc((len_s1 + len_s2 + 1) * sizeof(char));
 	if (!str)
 		return ((char *) ft_mallocfailed("ft_strjoin"));

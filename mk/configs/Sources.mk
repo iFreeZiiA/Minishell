@@ -1,6 +1,7 @@
 # ************************************************************************** #
 #              # Validation
 SRC_PARSING_VALIDATE = mandatory/parser/parsing/validate/validate.c \
+	mandatory/parser/parsing/validate/grammar.c \
 	mandatory/parser/parsing/validate/utils.c \
 	mandatory/parser/parsing/validate/err.c \
 	mandatory/parser/parsing/validate/advanced.c \
@@ -41,6 +42,9 @@ SRC_BUILTIN = mandatory/builtin/builtin_cd_utils.c \
 # ******************************* EXECUTOR ********************************* #
 
 SRC_EXECUTOR = mandatory/executor/executor.c \
+	mandatory/executor/expand_word.c \
+	mandatory/executor/expand_dollar.c \
+	mandatory/executor/expand_fields.c \
 	mandatory/executor/ast_to_command_list.c \
 	mandatory/executor/get_path.c \
 	mandatory/executor/execute_utils.c \
@@ -53,7 +57,8 @@ SRC_EXECUTOR = mandatory/executor/executor.c \
 
 # ******************************* SIGNAL *********************************** #
 
-SRC_SIGNAL = mandatory/signal/signal.c
+SRC_SIGNAL = mandatory/signal/signal.c \
+	mandatory/signal/signal_wait.c
 
 # ****************************** DEPLOYMENT ******************************** #
 
@@ -112,6 +117,7 @@ SRC_PARSING_UTILS = mandatory/parser/parsing/utils/token_utils.c \
 
 # Validation
 SRC_PARSING_VALIDATE = mandatory/parser/parsing/validate/validate.c \
+	mandatory/parser/parsing/validate/grammar.c \
 	mandatory/parser/parsing/validate/utils.c \
 	mandatory/parser/parsing/validate/err.c \
 	mandatory/parser/parsing/validate/advanced.c \

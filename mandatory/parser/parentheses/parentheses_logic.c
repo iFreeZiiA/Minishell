@@ -69,17 +69,24 @@ static t_list	*ft_find_operator_outside_parens(t_list *start, t_list *end)
 static t_ast_node	*ft_process_full_parentheses(t_shell *shell, t_list *start,
 		t_list *end)
 {
-	t_list	*open_paren;
-	t_list	*close_paren;
+	t_list		*close_paren;
+	t_list		*redirs;
+	t_ast_node	*node;
+	t_ast_node	*holder;
 
-	open_paren = ft_find_first_open_paren(start);
-	if (open_paren && open_paren == start)
-	{
-		close_paren = ft_find_matching_paren(open_paren);
-		if (close_paren && close_paren == end)
-			return (ft_parse_group(shell, open_paren, close_paren));
-	}
-	return (NULL);
+	close_paren = ft_find_matching_paren(start);
+	if (!close_paren)
+		return (NULL);
+	node = ft_parse_group(shell, start, close_paren);
+	if (!node || close_paren == end)
+		return (node);
+	redirs = close_paren->next;
+	holder = ft_parse_simple_command_precedence(shell, redirs, end);
+	if (!holder)
+		return (ft_free_ast(node), NULL);
+	node->data = holder->data;
+	free(holder);
+	return (node);
 }
 
 /**
@@ -95,22 +102,26 @@ t_ast_node	*ft_parse_logical_with_parens(t_shell *shell, t_list *start,
 	t_list		*op_token;
 	t_ast_node	*left;
 	t_ast_node	*right;
-	t_ast_node	*paren_result;
+	t_ast_node	*node;
 
 	if (!shell || !start || !end)
 		return (NULL);
-	paren_result = ft_process_full_parentheses(shell, start, end);
-	if (paren_result)
-		return (paren_result);
 	op_token = ft_find_operator_outside_parens(start, end);
+	if (!op_token && start->content.token->type == TOKEN_PAREN_OPEN)
+		return (ft_process_full_parentheses(shell, start, end));
 	if (!op_token)
 		return (ft_parse_simple_command_precedence(shell, start, end));
 	left = ft_parse_logical_with_parens(shell, start, op_token->prev);
-	right = ft_parse_logical_with_parens(shell, op_token->next, end);
-	if (!left || !right)
-		return (NULL);
-	return (ft_create_operator_node(
-			ft_tok_to_node(op_token->content.token->type), left, right));
+	right = NULL;
+	if (left)
+		right = ft_parse_logical_with_parens(shell, op_token->next, end);
+	node = NULL;
+	if (left && right)
+		node = ft_create_operator_node(
+				ft_tok_to_node(op_token->content.token->type), left, right);
+	if (!node)
+		return (ft_free_ast(left), ft_free_ast(right), NULL);
+	return (node);
 }
 
 /**

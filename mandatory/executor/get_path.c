@@ -13,6 +13,13 @@
 #include "../../header/minishell.h"
 #include <string.h>
 
+static int	ft_is_directory(const char *path)
+{
+	struct stat	info;
+
+	return (stat(path, &info) == 0 && S_ISDIR(info.st_mode));
+}
+
 static char	*search_cmd_in_paths(char **paths, char *cmd)
 {
 	char	*joined;
@@ -29,7 +36,7 @@ static char	*search_cmd_in_paths(char **paths, char *cmd)
 		free(joined);
 		if (!path)
 			return (NULL);
-		if (access(path, X_OK) == 0)
+		if (access(path, X_OK) == 0 && !ft_is_directory(path))
 			return (path);
 		free(path);
 		i++;
@@ -42,7 +49,7 @@ char	*get_path(char *cmd, char **envp)
 	char	**paths;
 	char	*path;
 
-	if (!cmd)
+	if (!cmd || !*cmd || !ft_strcmp(cmd, ".") || !ft_strcmp(cmd, ".."))
 		return (NULL);
 	if (ft_strchr(cmd, '/'))
 		return (ft_strdup(cmd));

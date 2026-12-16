@@ -106,8 +106,8 @@ int	ft_has_cmd_after_log(t_list *logical_node)
 void	ft_print_heredoc(t_token *next_token)
 {
 	if (next_token)
-		ft_printerr("bash: syntax error near unexpected token `%s'\n",
+		ft_printerr("minishell: syntax error near unexpected token `%s'\n",
 			next_token->value);
 	else
-		ft_printerr("bash: syntax error near unexpected token `newline'\n");
+		ft_printerr("minishell: syntax error near unexpected token `newline'\n");
 }

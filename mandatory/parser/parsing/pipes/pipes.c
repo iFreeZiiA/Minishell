@@ -50,7 +50,6 @@ t_list	*ft_duplicate_token_node(t_list *original)
 {
 	t_list		*new_node;
 	t_token		*new_token;
-	t_content	content;
 
 	if (!original || !original->content.token)
 		return (NULL);
@@ -64,7 +63,6 @@ t_list	*ft_duplicate_token_node(t_list *original)
 		free(new_token);
 		return (NULL);
 	}
-	content.token = new_token;
 	new_node = ft_lstnew_tok(new_token);
 	return (new_node);
 }

@@ -12,74 +12,111 @@
 
 #include "../../header/minishell.h"
 
-static int	is_valid_identifier(const char *s)
+static void	ft_print_entry(const char *entry)
 {
-	int	i;
-
-	if (!s || (!ft_isalpha(s[0]) && s[0] != '_'))
-		return (0);
-	i = 1;
-	while (s[i] && s[i] != '=')
+	ft_putstr_fd("declare -x ", 1);
+	while (*entry && *entry != '=')
+		ft_putchar_fd(*entry++, 1);
+	if (*entry)
 	{
-		if (!ft_isalnum(s[i]) && s[i] != '_')
-			return (0);
-		i++;
+		ft_putstr_fd("=\"", 1);
+		while (*++entry)
+		{
+			if (*entry == '"' || *entry == '\\' || *entry == '$')
+				ft_putchar_fd('\\', 1);
+			ft_putchar_fd(*entry, 1);
+		}
+		ft_putchar_fd('"', 1);
 	}
-	return (1);
+	ft_putchar_fd('\n', 1);
 }
 
+/* Selection by name order, without reordering the environment itself. */
 static int	print_export(char **env)
 {
-	int	i;
+	char	*last;
+	char	*next;
+	int		i;
 
-	i = 0;
-	while (env[i])
+	last = NULL;
+	while (1)
 	{
-		ft_putstr_fd("declare -x ", 1);
-		ft_putstr_fd(env[i], 1);
-		ft_putchar_fd('\n', 1);
-		i++;
+		next = NULL;
+		i = -1;
+		while (env[++i])
+			if ((!last || ft_strcmp(env[i], last) > 0)
+				&& (!next || ft_strcmp(env[i], next) < 0))
+				next = env[i];
+		if (!next)
+			return (0);
+		ft_print_entry(next);
+		last = next;
 	}
-	return (0);
 }
 
-static void	ft_process_export_arg(char *arg, char ***env)
+/* NAME declares, NAME=value sets, NAME+=value appends. */
+static void	ft_assign(char ***env, const char *name, char *equal, int append)
 {
-	char	*equals_pos;
+	char	*old;
+	char	*value;
 
-	equals_pos = ft_strchr(arg, '=');
-	if (equals_pos)
-	{
-		*equals_pos = '\0';
-		update_env_var(env, arg, equals_pos + 1);
-		*equals_pos = '=';
-	}
+	old = NULL;
+	if (append && find_env_var(*env, name) >= 0)
+		old = ft_strchr((*env)[find_env_var(*env, name)], '=');
+	if (old)
+		value = ft_strjoin(old + 1, equal + 1);
 	else
-	{
-		update_env_var(env, arg, "");
-	}
+		value = ft_strdup(equal + 1);
+	if (value)
+		update_env_var(env, name, value);
+	free(value);
+}
+
+/* NAME declares, NAME=value sets, NAME+=value appends. */
+static int	ft_process_export_arg(char *arg, char ***env)
+{
+	char	*equal;
+	char	*name;
+	size_t	len;
+	int		append;
+
+	equal = ft_strchr(arg, '=');
+	len = ft_strlen(arg);
+	if (equal)
+		len = equal - arg;
+	append = (equal && len && arg[len - 1] == '+');
+	len -= append;
+	if (!ft_is_identifier(arg, len))
+		return (0);
+	name = ft_substr(arg, 0, len);
+	if (!name)
+		return (1);
+	if (equal)
+		ft_assign(env, name, equal, append);
+	else if (find_env_var(*env, name) < 0)
+		add_new_var(env, ft_strdup(name));
+	free(name);
+	return (1);
 }
 
 int	builtin_export(char **args, char ***env)
 {
 	int	i;
+	int	status;
 
 	if (!args[1])
 		return (print_export(*env));
-	i = 1;
-	while (args[i])
+	status = 0;
+	i = 0;
+	while (args[++i])
 	{
-		if (!is_valid_identifier(args[i]))
+		if (!ft_process_export_arg(args[i], env))
 		{
 			ft_putstr_fd("minishell: export: `", 2);
 			ft_putstr_fd(args[i], 2);
-			ft_putstr_fd("': not a valid identifier\n", 2);
+			ft_putendl_fd("': not a valid identifier", 2);
+			status = 1;
 		}
-		else
-		{
-			ft_process_export_arg(args[i], env);
-		}
-		i++;
 	}
-	return (0);
+	return (status);
 }

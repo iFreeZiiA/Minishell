@@ -16,7 +16,7 @@
 int		execute_command(t_command *cmd, t_env *env);
 char	*get_path(char *cmd, char **envp);
 t_list	*ast_to_command_list(t_ast_node *ast);
-int		apply_redirections(t_list *redirs);
+int		apply_redirections(t_list *redirs, t_env *env);
 int		execute_pipe(t_list *cmd_h, t_env *env);
 int		executor_from_ast(t_ast_node *ast, t_env *env);
 void	close_pipe_and_update(int *prev, int *pipe_fd);
@@ -34,5 +34,9 @@ int		ft_create_pipe_and_fork(t_list *cmd_h, pid_t *pids, int *prev, int i);
 int		ft_execute_pipe_loop(t_list *cmd_h, pid_t *pids, t_env *env);
 void	ft_setup_child_fds(int in, int out);
 void	ft_execute_child_command(t_command *cmd, t_env *env);
+
+int		ft_wait_status(pid_t pid);
+int		ft_execute_group(t_ast_node *node, t_env *env);
+void	ft_run_in_child(t_command *cmd, t_env *env);
 
 #endif

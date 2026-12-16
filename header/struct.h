@@ -96,9 +96,11 @@ typedef struct s_command
 
 typedef struct s_env
 {
-	char	**env_vars;
-	char	**local_env;
-	int		last_exit_code;
+	char			**env_vars;
+	char			**local_env;
+	int				last_exit_code;
+	int				should_exit;
+	struct s_shell	*shell;
 }	t_env;
 
 /* --------------------------------- SHELL ---------------------------------- */

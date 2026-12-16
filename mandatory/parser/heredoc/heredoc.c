@@ -18,31 +18,11 @@
  * @param delimiter Délimiteur de fin
  * @return char* Ligne lue ou NULL si délimiteur trouvé
  */
-char	*ft_read_heredoc_line(char *delimiter)
+char	*ft_read_heredoc_line(void)
 {
-	char	*line;
-	size_t	len;
-
-	line = NULL;
-	len = 0;
 	if (isatty(STDIN_FILENO))
-		line = readline("> ");
-	else
-	{
-		if (getline(&line, &len, stdin) == -1)
-			return (NULL);
-		len = ft_strlen(line);
-		if (len > 0 && line[len - 1] == '\n')
-			line[len - 1] = '\0';
-	}
-	if (!line)
-		return (NULL);
-	if (ft_strcmp(line, delimiter) == 0)
-	{
-		free(line);
-		return (NULL);
-	}
-	return (line);
+		return (readline("> "));
+	return (ft_read_fd_line(STDIN_FILENO));
 }
 
 /**
@@ -51,20 +31,6 @@ char	*ft_read_heredoc_line(char *delimiter)
  * @param line Nouvelle ligne
  * @return char* Nouveau contenu
  */
-char	*ft_append_line(char *content, char *line)
-{
-	char	*tmp;
-	char	*result;
-
-	if (!content)
-		return (ft_strjoin(line, "\n"));
-	tmp = ft_strjoin(content, line);
-	if (!tmp)
-		return (NULL);
-	result = ft_strjoin(tmp, "\n");
-	free(tmp);
-	return (result);
-}
 
 /**
  * @brief Écrit le contenu dans le pipe
@@ -72,62 +38,96 @@ char	*ft_append_line(char *content, char *line)
  * @param write_fd Descripteur d'écriture
  * @return int 0 succès, -1 erreur
  */
-int	ft_write_to_pipe(char *content, int write_fd)
-{
-	if (!content)
-		return (0);
-	if (write(write_fd, content, ft_strlen(content)) == -1)
-		return (-1);
-	return (0);
-}
 
 /**
  * @brief Traite un heredoc complet - crée un fichier temporaire
  * @param redir Redirection heredoc
  * @return int File descriptor du fichier temporaire, -1 erreur
  */
-static int	ft_process_heredoc_content(t_redir *redir, char *temp_path)
+static void	ft_write_line(t_env *env, int fd, const char *line, int expand)
 {
-	int		temp_fd;
-	char	*line;
+	t_match_data	out;
 
-	temp_fd = open(temp_path, O_CREAT | O_WRONLY | O_TRUNC, 0600);
-	if (temp_fd == -1)
-		return (-1);
-	while (1)
+	if (!expand)
+		ft_putstr_fd((char *)line, fd);
+	else if (ft_array_init(&out))
 	{
-		line = ft_read_heredoc_line(redir->file);
-		if (!line)
-			break ;
-		write(temp_fd, line, ft_strlen(line));
-		write(temp_fd, "\n", 1);
-		free(line);
+		ft_expand_word(env, line, EXP_HEREDOC, &out);
+		if (out.count)
+			ft_putstr_fd(out.matches[0], fd);
+		ft_free_arr(out.matches);
 	}
-	close(temp_fd);
-	return (0);
+	ft_putchar_fd('\n', fd);
 }
 
-int	ft_handle_heredoc(t_redir *redir)
+static void	ft_fill_heredoc(t_env *env, int fd, const char *delimiter,
+		int expand)
 {
-	int		temp_fd;
-	char	*temp_filename;
-	char	temp_path[256];
+	char	*line;
 
-	if (!redir || !redir->file)
-		return (-1);
-	snprintf(temp_path, 256, "/tmp/minishell_heredoc_%d_%p",
-		getpid(), (void*)redir);
-	if (ft_process_heredoc_content(redir, temp_path) == -1)
-		return (-1);
-	temp_fd = open(temp_path, O_RDONLY);
-	if (temp_fd == -1)
-		return (-1);
-	temp_filename = ft_strdup(temp_path);
-	if (temp_filename)
+	if (isatty(STDIN_FILENO))
+		setup_heredoc_signals();
+	line = ft_read_heredoc_line();
+	while (line && g_sig != SIGINT && ft_strcmp(line, delimiter))
 	{
-		free(redir->file);
-		redir->file = temp_filename;
+		ft_write_line(env, fd, line, expand);
+		free(line);
+		line = ft_read_heredoc_line();
 	}
-	unlink(temp_path);
-	return (temp_fd);
+	if (!line && g_sig != SIGINT)
+		ft_error("warning", "here-document delimited by end-of-file");
+	free(line);
+	restore_interactive_signals();
+}
+
+/* A quoted delimiter is unquoted and disables expansion in the body. */
+static int	ft_remove_quotes(char *word)
+{
+	char	*dst;
+	char	quote;
+	int		quoted;
+
+	dst = word;
+	quote = 0;
+	quoted = 0;
+	while (*word)
+	{
+		if (!quote && (*word == '\'' || *word == '"'))
+		{
+			quote = *word;
+			quoted = 1;
+		}
+		else if (*word == quote)
+			quote = 0;
+		else
+			*dst++ = *word;
+		word++;
+	}
+	*dst = '\0';
+	return (quoted);
+}
+
+/* The body goes to an unlinked temporary file; returns a read fd on it. */
+int	ft_handle_heredoc(t_redir *redir, t_env *env)
+{
+	char	path[64];
+	char	*suffix;
+	int		out;
+	int		in;
+	int		expand;
+
+	suffix = ft_itoa(getpid());
+	ft_strlcpy(path, "/tmp/.minishell_heredoc_", sizeof(path));
+	ft_strlcat(path, suffix, sizeof(path));
+	free(suffix);
+	unlink(path);
+	out = open(path, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0600);
+	if (out == -1)
+		return (ft_error(path, strerror(errno)), -1);
+	in = open(path, O_RDONLY | O_CLOEXEC);
+	unlink(path);
+	expand = !ft_remove_quotes(redir->file);
+	ft_fill_heredoc(env, out, redir->file, expand);
+	close(out);
+	return (in);
 }

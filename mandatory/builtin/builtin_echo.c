@@ -17,7 +17,7 @@ static int	has_n_flag(char *arg)
 	int	i;
 
 	i = 1;
-	if (!arg || arg[0] != '-')
+	if (!arg || arg[0] != '-' || !arg[1])
 		return (0);
 	while (arg[i])
 	{
