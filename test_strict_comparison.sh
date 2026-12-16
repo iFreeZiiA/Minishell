@@ -94,6 +94,9 @@ run_strict_test() {
     grep -v "^exit$" > "$bash_output"
     local bash_exit_code=$?
 
+    # Repartir des mêmes fichiers que bash
+    rm -f output.txt
+
     # Exécuter avec minishell et nettoyer directement  
     # 1. Supprimer les codes ANSI de couleur
     # 2. Supprimer les lignes avec prompts

@@ -15,3 +15,7 @@ $(LIB) :
 
 dir_utils :
 	@mkdir -p $(UTL)
+test: all
+	@./test_all_commands.sh
+
+.PHONY: test
