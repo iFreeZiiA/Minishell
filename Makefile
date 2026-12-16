@@ -10,8 +10,8 @@ include mk/Alearroy.mk
 include mk/jjorda.mk
 
 $(LIB) :
-	@make -s -C $(DIR_LIBFT);
-	@make -s -C $(DIR_LIBMS);
+	@$(MAKE) -s -C $(DIR_LIBFT)
+	@$(MAKE) -s -C $(DIR_LIBMS)
 
 dir_utils :
 	@mkdir -p $(UTL)

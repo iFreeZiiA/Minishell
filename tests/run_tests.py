@@ -88,6 +88,9 @@ ls &&
 ()\necho $?
 (echo a) b\necho $?
 echo "unterminated
+echo .*
+mkdir d\ncd d\nrm -r ../d\npwd
+mkdir p q\necho '#!/bin/sh' > p/c\necho 'echo one' >> p/c\necho '#!/bin/sh' > q/c\necho 'echo two' >> q/c\nchmod +x p/c q/c\nexport PATH=p:q\nc\nexport PATH=q:p\nc
 '''
 
 

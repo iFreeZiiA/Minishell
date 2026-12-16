@@ -17,7 +17,7 @@ int	run_builtin(char **args, t_env *env)
 	if (!ft_strcmp(args[0], "echo"))
 		return (builtin_echo(args));
 	if (!ft_strcmp(args[0], "pwd"))
-		return (builtin_pwd());
+		return (builtin_pwd(env));
 	if (!ft_strcmp(args[0], "cd"))
 		return (builtin_cd(args, env));
 	if (!ft_strcmp(args[0], "env"))

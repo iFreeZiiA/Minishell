@@ -12,17 +12,19 @@
 
 #include "../../header/minishell.h"
 
-int	builtin_pwd(void)
+/* Falls back to PWD when the current directory has been removed. */
+int	builtin_pwd(t_env *env)
 {
 	char	*cwd;
+	char	*known;
 
 	cwd = getcwd(NULL, 0);
-	if (!cwd)
-	{
-		ft_printerr("minishell: pwd");
-		return (1);
-	}
-	ft_printf("%s\n", cwd);
+	known = cwd;
+	if (!known)
+		known = ft_env_get(env, "PWD");
+	if (!known)
+		return (ft_error("pwd", strerror(errno)), 1);
+	ft_printf("%s\n", known);
 	free(cwd);
 	return (0);
 }

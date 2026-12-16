@@ -88,7 +88,8 @@ static void	ft_collect_matches(DIR *dir, const char *pattern,
 	entry = readdir(dir);
 	while (entry)
 	{
-		if (ft_match_pattern(pattern, entry->d_name))
+		if (ft_strcmp(entry->d_name, ".") && ft_strcmp(entry->d_name, "..")
+			&& ft_match_pattern(pattern, entry->d_name))
 			if (ft_add_match(&(data->matches), &(data->count),
 					&(data->capacity), entry->d_name) == -1)
 				break ;

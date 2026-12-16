@@ -22,7 +22,7 @@ int		update_env_var(char ***env, const char *key, const char *value);
 int		builtin_echo(char **args);
 int		builtin_cd(char **args, t_env *env);
 int		builtin_cd_direct(char **args, char ***env);
-int		builtin_pwd(void);
+int		builtin_pwd(t_env *env);
 int		builtin_env(char **env);
 int		builtin_unset(char **args, char ***env);
 int		builtin_exit(char **args, t_env *env);

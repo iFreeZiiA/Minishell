@@ -5,6 +5,7 @@ NAME	= libft.a
 # ****************************** SHELL COMMAND ******************************* #
 
 CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
 RM			= rm
 FINDBYNAME	= find -name
 PRINT		= echo
