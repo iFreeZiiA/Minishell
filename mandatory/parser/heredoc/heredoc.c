@@ -111,17 +111,11 @@ static int	ft_remove_quotes(char *word)
 int	ft_handle_heredoc(t_redir *redir, t_env *env)
 {
 	char	path[64];
-	char	*suffix;
 	int		out;
 	int		in;
 	int		expand;
 
-	suffix = ft_itoa(getpid());
-	ft_strlcpy(path, "/tmp/.minishell_heredoc_", sizeof(path));
-	ft_strlcat(path, suffix, sizeof(path));
-	free(suffix);
-	unlink(path);
-	out = open(path, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0600);
+	out = ft_create_temp(path, sizeof(path));
 	if (out == -1)
 		return (ft_error(path, strerror(errno)), -1);
 	in = open(path, O_RDONLY | O_CLOEXEC);

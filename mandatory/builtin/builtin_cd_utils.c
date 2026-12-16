@@ -51,19 +51,26 @@ static int	replace_existing_var(char ***env, int idx, char *new)
 	return (0);
 }
 
+/* Takes ownership of new. */
 int	add_new_var(char ***env, char *new)
 {
 	char	**new_env;
-	int		env_size;
+	int		size;
 
-	env_size = 0;
-	while ((*env)[env_size])
-		env_size++;
-	new_env = realloc(*env, sizeof(char *) * (env_size + 2));
-	if (!new_env)
-		return (free(new), 1);
-	new_env[env_size] = new;
-	new_env[env_size + 1] = NULL;
+	size = 0;
+	while ((*env)[size])
+		size++;
+	new_env = malloc(sizeof(char *) * (size + 2));
+	if (!new || !new_env)
+	{
+		free(new);
+		free(new_env);
+		return (1);
+	}
+	ft_memcpy(new_env, *env, sizeof(char *) * size);
+	new_env[size] = new;
+	new_env[size + 1] = NULL;
+	free(*env);
 	*env = new_env;
 	return (0);
 }

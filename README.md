@@ -15,7 +15,12 @@ by M-Jorda and Alexandre Arroyo.
 - Builtins: `echo -n`, `cd`, `pwd`, `export`, `unset`, `env`, `exit`
 - `Ctrl-C`, `Ctrl-D` and `Ctrl-\` behave as in `bash`
 
-Not supported: `;`, `&`, backslash escaping, `${VAR}`, `$(command)`.
+`make bonus` builds the same binary: `&&`, `||`, parentheses and `*` are
+already part of it.
+
+Not supported, as the subject does not ask for them: `;`, `&`, backslash
+escaping, `~`, `${VAR}`, `$(command)`, `$0` and other special parameters,
+`<<<`, and assignments without `export` (`A=1`).
 
 ## Build
 

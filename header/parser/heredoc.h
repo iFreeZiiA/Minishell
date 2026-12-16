@@ -49,5 +49,6 @@ char	*ft_read_heredoc_line(void);
  * @param line Nouvelle ligne
  * @return char* Nouveau contenu
  */
+int		ft_create_temp(char *path, size_t size);
 
 #endif
